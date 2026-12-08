@@ -9,6 +9,7 @@ from app.database import Base, engine
 
 from app.models.workshop import Workshop  # noqa: F401
 from app.models.client import Client  # noqa: F401
+from app.models.employee import Employee  # noqa: F401
 from app.models.vehicle import Vehicle  # noqa: F401
 from app.models.work_order import WorkOrder  # noqa: F401
 from app.models.work_order_photo import WorkOrderPhoto  # noqa: F401
@@ -43,6 +44,7 @@ from app.models.swm import (
 
 from app.routers.workshops import router as workshops_router
 from app.routers.clients import router as clients_router
+from app.routers.employees import router as employees_router
 from app.routers.vehicles import router as vehicles_router
 from app.routers.work_orders import router as work_orders_router
 from app.routers.work_order_photos import router as work_order_photos_router
@@ -112,6 +114,7 @@ app.add_middleware(
 
 app.include_router(workshops_router)
 app.include_router(clients_router)
+app.include_router(employees_router)
 app.include_router(vehicles_router)
 app.include_router(work_orders_router)
 app.include_router(work_order_photos_router)
@@ -144,3 +147,4 @@ def root():
         "message": "Taller PRO API y SWM Care funcionando",
         "docs": "/docs",
     }
+
