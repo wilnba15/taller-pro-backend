@@ -14,3 +14,6 @@ from app.models.swm import (
     SwmServiceRecord,
     SwmVehicle,
 )
+
+from app.models.employee import Employee
+
