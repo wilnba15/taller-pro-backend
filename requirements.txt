@@ -2,6 +2,7 @@ fastapi
 uvicorn[standard]
 sqlalchemy
 psycopg2-binary
+psycopg[binary]>=3.2.10,<4
 python-dotenv
 pydantic
 email-validator
