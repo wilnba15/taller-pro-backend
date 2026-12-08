@@ -8,7 +8,9 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.user import User
 
-SECRET_KEY = os.getenv("SECRET_KEY", "change_this_secret")
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if len(SECRET_KEY.encode("utf-8")) < 32 or SECRET_KEY == "change_this_secret":
+    raise RuntimeError("SECRET_KEY debe estar configurada con una clave segura de al menos 32 bytes")
 ALGORITHM = "HS256"
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
@@ -29,10 +31,11 @@ def get_current_user(
         user_id = payload.get("sub")
         if user_id is None:
             raise credentials_exception
-    except JWTError:
+        user_id = int(user_id)
+    except (JWTError, ValueError, TypeError):
         raise credentials_exception
 
-    user = db.query(User).filter(User.id == int(user_id)).first()
+    user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise credentials_exception
 
@@ -43,3 +46,4 @@ def get_current_user(
         )
 
     return user
+
