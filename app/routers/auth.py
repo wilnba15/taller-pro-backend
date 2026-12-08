@@ -1,4 +1,3 @@
-import os
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -7,7 +6,7 @@ from passlib.context import CryptContext
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.core.security import get_current_user
+from app.core.security import ALGORITHM, SECRET_KEY, get_current_user
 from app.database import get_db
 from app.models.user import User
 from app.models.workshop import Workshop
@@ -19,8 +18,6 @@ from app.schemas.user import (
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
-SECRET_KEY = os.getenv("SECRET_KEY", "change_this_secret")
-ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_HOURS = 12
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -65,10 +62,14 @@ def create_access_token(data: dict):
 @router.post("/setup-first-user")
 def setup_first_user(
     user: UserCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
+    if current_user.role != "superadmin":
+        raise HTTPException(status_code=403, detail="Acceso exclusivo para el administrador de SIADAUTO")
+
     existing = db.query(User).filter(
-        User.email == user.email
+        User.email == user.email.strip().lower()
     ).first()
 
     if existing:
